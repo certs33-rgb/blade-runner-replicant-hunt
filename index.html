@@ -1087,8 +1087,9 @@ function killEnemy(e){
   if(e.type!=='boss'){
     e.dead=true;
     // CREDITS: drone 5 / seeker 8 / sentinel 12 — floats up as cyan text
+    // Boss-summoned minions (summoned:true) pay no credits — farming summons for cash is an exploit
     const crv={drone:5,seeker:8,sentinel:12,rat:3,spitter:8,warden:12,turret:10,sentry:12,wraith:14,blade:10,thief:7,bruiser:13,sorcerer:11}[e.type]||5;
-    dropCoins(e.x,e.y,crv);
+    if(!e.summoned)dropCoins(e.x,e.y,crv);
     if(roomCleared(ROOMS[room])&&!ROOMS[room].live.bonus){ROOMS[room].live.bonus=true;dropCoins(e.x,e.y-14,15);dmgText(e.x,e.y-38,'CLEAR +15','#9dffb0');}
     beep(180,0.25,'sawtooth',0.09,-150);noise(0.2,0.09,1500,180);thump(60,0.16); // enemy pop
     burst(e.x,e.y,{n:16,spd:3.2,life:22,c:'#ff9a3c',rgb:'255,154,60'});
@@ -1257,8 +1258,8 @@ function updateBoss(b){
     for(const ox of[-70,70]){
       let sx=b.x+ox,sy=b.y;
       if(solidBox(sx-10,sx+10,sy-10,sy+10)){sx=b.x;sy=b.y;} // never spawn inside a wall
-      L.enemies.push({type:'drone',x:sx,y:sy,hp:1,t:0,dead:false,dax:ox>0?1:-1,day:0,bounced:false});
-      L.enemies.push({type:'seeker',x:sx,y:sy,hp:2,t:0,dead:false,hitT:0,wdir:0});
+      L.enemies.push({type:'drone',x:sx,y:sy,hp:1,t:0,dead:false,dax:ox>0?1:-1,day:0,bounced:false,summoned:true});
+      L.enemies.push({type:'seeker',x:sx,y:sy,hp:2,t:0,dead:false,hitT:0,wdir:0,summoned:true});
     }
     screenShake=Math.max(screenShake,10);
     ringP(b.x,b.y,20,80,'#ff5fa2',20,2);
@@ -1270,7 +1271,7 @@ function updateBoss(b){
 function spawnMinion(b,tp){
   const L=ROOMS[room].live;
   const hps={drone:1,seeker:2,wraith:3,thief:2,bruiser:5,sorcerer:4};
-  const mk=(sx,sy)=>({type:tp,x:sx,y:sy,hp:hps[tp]||2,maxHp:hps[tp]||2,t:0,dead:false,hitT:0,spMul:1,st:'idle',stT:0,cool:0,dir:1,axis:0,dax:Math.random()<0.5?-1:1,day:0,bounced:false,wdir:0,summoned:false});
+  const mk=(sx,sy)=>({type:tp,x:sx,y:sy,hp:hps[tp]||2,maxHp:hps[tp]||2,t:0,dead:false,hitT:0,spMul:1,st:'idle',stT:0,cool:0,dir:1,axis:0,dax:Math.random()<0.5?-1:1,day:0,bounced:false,wdir:0,summoned:true});
   for(let tries=0;tries<26;tries++){
     const a=vrand()*Math.PI*2,r=46+vrand()*44;
     const sx=b.x+Math.cos(a)*r,sy=b.y+Math.sin(a)*r;
